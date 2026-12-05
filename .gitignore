@@ -1,0 +1,7 @@
+# per Autoware release: build.sh writes build-<ver>/, install-<ver>/, log-<ver>/
+build-*/
+install-*/
+log-*/
+build/
+install/
+log/

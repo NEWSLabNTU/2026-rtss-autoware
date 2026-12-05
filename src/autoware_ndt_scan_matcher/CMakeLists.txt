@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.14)
 # Overlay-shadow of the installed autoware_ndt_scan_matcher: Autoware's localization
 # launch includes $(find-pkg-share autoware_ndt_scan_matcher)/launch/ndt_scan_matcher.launch.xml,
 # and this overlay's copy (sourced after Autoware, so it wins) starts the GPU NDT of
-# third-party/cuda_ndt_matcher (cuda_ndt_matcher, the same topics, services and
+# src/cuda_ndt_matcher (cuda_ndt_matcher, the same topics, services and
 # parameters) in the stock node's place, under the stock node's name.
 #
 # NDT_IMPL=stock in the environment of the launch runs the stock node instead: its
