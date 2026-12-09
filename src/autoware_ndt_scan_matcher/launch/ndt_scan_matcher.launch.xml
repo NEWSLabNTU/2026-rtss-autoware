@@ -18,6 +18,11 @@
 
   <arg name="node_name" default="ndt_scan_matcher" description="Use a different name for this node"/>
   <arg name="ndt_impl" default="$(env NDT_IMPL cuda)" description="cuda (cuda_ndt_matcher) or stock (autoware_ndt_scan_matcher)"/>
+  <!-- The initial-pose search (the align service): candidate poses, and how many of them are
+       random before the TPE search guides the rest. The profile's 200 / 100 cost ~12-17 s per
+       align on the AGX Orin (12 threads, max_iterations 60), and the booth aligns twice per act. -->
+  <arg name="particles_num" default="$(env NDT_PARTICLES 100)" description="initial_pose_estimation.particles_num"/>
+  <arg name="n_startup_trials" default="$(env NDT_STARTUP_TRIALS 50)" description="initial_pose_estimation.n_startup_trials (at most particles_num)"/>
 
   <node if="$(eval &quot;'$(var ndt_impl)' == 'cuda'&quot;)" pkg="cuda_ndt_matcher" exec="cuda_ndt_matcher" name="$(var node_name)" output="both">
     <remap from="points_raw" to="$(var input_pointcloud)"/>
@@ -30,6 +35,8 @@
     <remap from="pose_with_covariance" to="$(var output_pose_with_covariance_topic)"/>
     <remap from="pcd_loader_service" to="$(var client_map_loader)"/>
     <param from="$(var param_file)"/>
+    <param name="initial_pose_estimation.particles_num" value="$(var particles_num)"/>
+    <param name="initial_pose_estimation.n_startup_trials" value="$(var n_startup_trials)"/>
   </node>
 
   <node unless="$(eval &quot;'$(var ndt_impl)' == 'cuda'&quot;)" pkg="autoware_ndt_scan_matcher" exec="autoware_ndt_scan_matcher_node" name="$(var node_name)" output="both">
@@ -42,5 +49,7 @@
     <remap from="ndt_pose_with_covariance" to="$(var output_pose_with_covariance_topic)"/>
     <remap from="pcd_loader_service" to="$(var client_map_loader)"/>
     <param from="$(var param_file)"/>
+    <param name="initial_pose_estimation.particles_num" value="$(var particles_num)"/>
+    <param name="initial_pose_estimation.n_startup_trials" value="$(var n_startup_trials)"/>
   </node>
 </launch>
